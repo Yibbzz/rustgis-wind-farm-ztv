@@ -1,0 +1,58 @@
+{
+  "id": "wind-farm-ztv",
+  "name": "Wind Farm ZTV",
+  "version": "0.1.0",
+  "description": "Zone of theoretical visibility of a wind farm: how many blade tips, and hubs, each cell of a DEM can see. Line of sight is exact on the DEM's bilinear surface, with earth curvature and refraction.",
+  "author": "Nathan Leeks",
+  "homepage": "https://github.com/Yibbzz/rustgis-wind-farm-ztv",
+  "license": "MIT",
+  "runtime": "process",
+  "minRustgisVersion": "0.13.0",
+  "run": {
+    "linux": ["bin/linux/plugin"],
+    "macos": ["bin/macos/plugin"],
+    "windows": ["bin/windows/plugin.exe"]
+  },
+  "permissions": ["edit", "files"],
+  "commands": [
+    {
+      "id": "ztv",
+      "label": "Wind Farm\nZTV",
+      "help": "Count the turbines each cell of a DEM layer can see, and add the result to the map. RustGIS stops a command after 2 minutes: for a large DEM or many turbines, use the Wind Farm ZTV tool, which runs in the background.",
+      "icon": "stats",
+      "timeout": 120,
+      "params": "{\"dem\": elevation raster name|id, \"turbines\": point layer name|id (its selected points, when any are), \"output\": \"*.tif\", \"tip_height\"?: metres (default 150), \"tip_field\"?, \"hub_height\"?: metres, \"hub_field\"?, \"eye_height\"?: metres (default 2), \"radius_km\"?, \"refraction\"?: (default 0.15)}",
+      "form": [
+        {"name": "dem", "label": "Elevation layer", "kind": "rasterLayer", "required": true, "help": "A DEM in a projected system in metres, with square cells."},
+        {"name": "turbines", "label": "Turbines", "kind": "pointLayer", "required": true, "help": "One point per turbine. Only the selected points are used when any are selected."},
+        {"name": "output", "label": "Output GeoTIFF", "kind": "file", "mode": "save", "extensions": ["tif"], "required": true, "default": "ztv.tif"},
+        {"name": "tip_height", "label": "Blade tip height (m)", "kind": "number", "default": 150, "help": "Above the ground at the turbine."},
+        {"name": "tip_field", "label": "Blade tip height field", "kind": "numericField", "help": "Each turbine's own tip height, in metres, in place of the one above."},
+        {"name": "hub_height", "label": "Hub height (m)", "kind": "number", "help": "When given, a second band counts the hubs."},
+        {"name": "hub_field", "label": "Hub height field", "kind": "numericField", "help": "Each turbine's own hub height, in metres."},
+        {"name": "eye_height", "label": "Viewer height (m)", "kind": "number", "default": 2},
+        {"name": "radius_km", "label": "Radius (km)", "kind": "number", "help": "Turbines farther than this from a cell aren't counted there. Empty: no limit."},
+        {"name": "refraction", "label": "Refraction", "kind": "number", "default": 0.15, "help": "The share of the earth's curvature that refraction cancels. 0.15 is the k = 0.075 of UK wind farm guidance, whose formula uses 1 - 2k."}
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "id": "ztv",
+      "name": "Wind Farm ZTV",
+      "summary": "Counts the blade tips, and hubs, each cell of a DEM file can see, and writes the counts to a GeoTIFF. Exact line of sight on the DEM's bilinear surface. Runs in the background.",
+      "params": [
+        {"name": "turbines", "label": "Turbines", "kind": "pointLayer", "required": true, "crs": "layer", "help": "One point per turbine."},
+        {"name": "dem", "label": "Elevation file", "kind": "file", "mode": "path", "required": true, "extensions": ["tif", "tiff"], "help": "A GeoTIFF DEM in a projected system in metres, with square cells."},
+        {"name": "output", "label": "Output GeoTIFF", "kind": "file", "mode": "save", "required": true, "extensions": ["tif"], "default": "ztv.tif", "help": "Add it to the map when the tool has finished."},
+        {"name": "tip_height", "label": "Blade tip height (m)", "kind": "number", "default": 150, "help": "Above the ground at the turbine."},
+        {"name": "tip_field", "label": "Blade tip height field", "kind": "numericField", "help": "Each turbine's own tip height, in metres, in place of the one above."},
+        {"name": "hub_height", "label": "Hub height (m)", "kind": "number", "help": "When given, a second band counts the hubs."},
+        {"name": "hub_field", "label": "Hub height field", "kind": "numericField", "help": "Each turbine's own hub height, in metres."},
+        {"name": "eye_height", "label": "Viewer height (m)", "kind": "number", "default": 2},
+        {"name": "radius_km", "label": "Radius (km)", "kind": "number", "help": "Turbines farther than this from a cell aren't counted there. Empty: no limit."},
+        {"name": "refraction", "label": "Refraction", "kind": "number", "default": 0.15, "help": "The share of the earth's curvature that refraction cancels. 0.15 is the k = 0.075 of UK wind farm guidance, whose formula uses 1 - 2k."}
+      ]
+    }
+  ]
+}

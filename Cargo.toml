@@ -1,0 +1,27 @@
+[package]
+name = "rustgis-wind-farm-ztv"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "plugin"
+path = "src/main.rs"
+
+[dependencies]
+serde_json = "1"
+terrio = { version = "=0.16.0", default-features = false, features = ["geotiff", "lzma", "lerc"] }
+viewshed = "=0.8.0"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+
+[profile.release]
+lto = true
+strip = true
