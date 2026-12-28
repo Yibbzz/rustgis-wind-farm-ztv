@@ -109,14 +109,27 @@ fn the_command_adds_and_styles_the_result_and_clears_up() {
                 assert!(Path::new(params["path"].as_str().unwrap()).is_file());
                 json!({"ok": {"layer": 7}})
             }
-            "layer.transparency" => json!({"ok": null}),
+            "layer.transparency" | "layer.classStyle" => json!({"ok": null}),
             _ => {
                 assert_eq!((&params["layer"], &params["breaks"]), (&json!(7), &json!([0, 1, 2])));
                 json!({"ok": null})
             }
         }
     });
-    assert_eq!(ops, ["host.layers", "host.features", "share.exportRaster", "layer.addData", "raster.symbology", "layer.transparency"]);
+    assert_eq!(
+        ops,
+        [
+            "host.layers",
+            "host.features",
+            "share.exportRaster",
+            "layer.addData",
+            "raster.symbology",
+            "layer.classStyle",
+            "layer.classStyle",
+            "layer.classStyle",
+            "layer.transparency"
+        ]
+    );
     assert_eq!(lines.last().unwrap()["ok"]["layer"], 7);
     assert!(!Path::new(&copy).parent().unwrap().exists());
 }

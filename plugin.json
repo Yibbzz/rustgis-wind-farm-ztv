@@ -18,7 +18,7 @@
     {
       "id": "ztv",
       "label": "Wind Farm\nZTV",
-      "help": "Count the turbines each cell of a DEM layer can see, and add the result to the map. RustGIS stops a command after 2 minutes: for a large DEM or many turbines, use the Wind Farm ZTV tool, which runs in the background.",
+      "help": "Count the turbines each cell of a DEM layer can see, and add the result to the map. RustGIS stops a command after 2 minutes: for a large DEM or many turbines, use the Wind Farm ZTV (large areas) tool, which runs in the background.",
       "icon": "stats",
       "timeout": 120,
       "params": "{\"dem\": elevation raster name|id, \"turbines\": point layer name|id (its selected points, when any are), \"output\": \"*.tif\", \"tip_height\"?: metres (default 150), \"tip_field\"?, \"hub_height\"?: metres, \"hub_field\"?, \"eye_height\"?: metres (default 2), \"radius_km\"?, \"refraction\"?: (default 0.15)}",
@@ -39,7 +39,7 @@
   "tools": [
     {
       "id": "ztv",
-      "name": "Wind Farm ZTV",
+      "name": "Wind Farm ZTV (large areas)",
       "summary": "Counts the blade tips, and hubs, each cell of a DEM file can see, and writes the counts to a GeoTIFF. Exact line of sight on the DEM's bilinear surface. Runs in the background.",
       "params": [
         {"name": "turbines", "label": "Turbines", "kind": "pointLayer", "required": true, "crs": "layer", "help": "One point per turbine."},

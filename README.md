@@ -4,12 +4,18 @@ A [RustGIS](https://github.com/opengeos/RustGIS) plugin that maps the zone of th
 
 Turbines and a DEM go in; a GeoTIFF of counts comes out.
 
+| Before | After |
+|---|---|
+| ![Shaded hills with 36 turbines on them](docs/before.png) | ![The same hills coloured by how many turbines can be seen](docs/after.png) |
+
+Braes of Doune wind farm, Scotland, on a DEM of 840 by 840 cells of 50 m. Yellow sees 30 to 36 of the 36 turbines, dark purple sees none. Run with a tip height of 150 m, the default, which is an example and not the height of the real turbines. Turbine positions © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Contains OS data © Crown copyright and database right 2026.
+
 ## Two ways to run it
 
 | | Input DEM | Result | Use it for |
 |---|---|---|---|
-| **Wind Farm ZTV** tool (Geoprocessing) | a GeoTIFF file | a GeoTIFF you then add to the map | any size: it runs in the background, with progress and Cancel |
-| **Wind Farm ZTV** button (Plugins tab) | a raster layer on the map | a GeoTIFF, added to the map, coloured and part transparent | smaller areas: RustGIS stops a plugin command after 2 minutes, and its window waits meanwhile |
+| **Wind Farm ZTV (large areas)** tool (Plugins tab or Geoprocessing) | a GeoTIFF file | a GeoTIFF you then add to the map | any size: it runs in the background, with progress and Cancel |
+| **Wind Farm ZTV** button (Plugins tab) | a raster layer on the map | a GeoTIFF, added to the map, coloured, with a legend in numbers of turbines | smaller areas: RustGIS stops a plugin command after 2 minutes, and its window waits meanwhile |
 
 ## Settings
 

@@ -109,6 +109,12 @@ fn breaks(n: usize) -> Vec<usize> {
     std::iter::once(0).chain((1..=classes).map(|i| (n * i).div_ceil(classes))).collect()
 }
 
+/// What the legend calls those classes, as whole numbers of turbines.
+fn labels(breaks: &[usize]) -> Vec<String> {
+    let ranges = breaks.windows(2).map(|w| if w[0] + 1 == w[1] { w[1].to_string() } else { format!("{} to {}", w[0] + 1, w[1]) });
+    std::iter::once("None visible".to_string()).chain(ranges).collect()
+}
+
 /// Dispatch one ABI request.
 fn handle<R: BufRead, W: Write>(request: &Value, host: &mut Connection<R, W>) -> Result<Value, String> {
     if request.get("abi").and_then(Value::as_u64) != Some(1) {
@@ -155,6 +161,9 @@ fn handle<R: BufRead, W: Write>(request: &Value, host: &mut Connection<R, W>) ->
                 "raster.symbology",
                 json!({"layer": added, "type": "classify", "band": 1, "method": "manual", "breaks": breaks(n), "ramp": "viridis"}),
             )?;
+            for (index, label) in labels(&breaks(n)).iter().enumerate() {
+                host.call("layer.classStyle", json!({"layer": added, "index": index, "label": label}))?;
+            }
             // So the ground and the turbines show through.
             host.call("layer.transparency", json!({"layer": added, "value": 40}))?;
             Ok(json!({"layer": added, "report": messages.join("\n")}))
@@ -179,7 +188,13 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
-    use super::{breaks, plain};
+    use super::{breaks, labels, plain};
+
+    #[test]
+    fn the_legend_counts_turbines() {
+        assert_eq!(labels(&breaks(36)), ["None visible", "1 to 8", "9 to 15", "16 to 22", "23 to 29", "30 to 36"]);
+        assert_eq!(labels(&breaks(2)), ["None visible", "1", "2"]);
+    }
 
     #[test]
     fn an_inexact_datum_conversion_is_explained() {
