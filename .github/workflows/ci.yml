@@ -27,9 +27,6 @@ jobs:
           - platform: linux
             runner: ubuntu-22.04
             executable: plugin
-          - platform: macos
-            runner: macos-latest
-            executable: plugin
           - platform: windows
             runner: windows-latest
             executable: plugin.exe
@@ -58,16 +55,6 @@ jobs:
         run: |
           mkdir -p stage
           cp "target/release/${{ matrix.executable }}" stage/
-      - name: Build universal macOS executable
-        if: matrix.platform == 'macos'
-        env:
-          MACOSX_DEPLOYMENT_TARGET: "11.0"
-        run: |
-          rustup target add aarch64-apple-darwin x86_64-apple-darwin
-          cargo build --release --locked --target aarch64-apple-darwin
-          cargo build --release --locked --target x86_64-apple-darwin
-          lipo -create target/aarch64-apple-darwin/release/plugin target/x86_64-apple-darwin/release/plugin -output stage/plugin
-          lipo stage/plugin -verify_arch arm64 x86_64
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.platform }}
