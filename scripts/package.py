@@ -18,6 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PLATFORMS = {"linux": "plugin", "macos": "plugin", "windows": "plugin.exe"}
+RELEASED = ["linux", "windows"]  # what CI builds; on macOS the plugin can be built locally
 ZIP_TIME = (2024, 1, 1, 0, 0, 0)
 
 
@@ -68,7 +69,7 @@ def package(root: Path, binaries: Path, platforms: list[str], tag: str | None = 
     Args:
         root: Project folder containing plugin.json, Cargo.toml and LICENSE.
         binaries: Folder with one subfolder per platform and its executable.
-        platforms: Platform keys to package, normally all three for a release.
+        platforms: Platform keys to package, normally RELEASED for a release.
         tag: Optional release tag that must match the manifest version.
         stage: The platform whose files go to dist/<id>/ for development; the first of
             `platforms` when it isn't one of them.
@@ -150,19 +151,19 @@ def package(root: Path, binaries: Path, platforms: list[str], tag: str | None = 
 
 
 def main() -> int:
-    """Build and package for local use, or package three CI artifacts for a release.
+    """Build and package for local use, or package the CI artifacts for a release.
 
     Returns:
         Zero on success, one when validation or compilation fails.
     """
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--binaries", type=Path, help="package the linux/, macos/ and windows/ artifact folders without building")
+    parser.add_argument("--binaries", type=Path, help="package the linux/ and windows/ artifact folders without building")
     parser.add_argument("--tag", help="release tag, for example v0.1.0")
     args = parser.parse_args()
     try:
         if args.binaries:
             binaries = args.binaries
-            platforms = list(PLATFORMS)
+            platforms = RELEASED
         else:
             subprocess.run(["cargo", "build", "--release", "--locked"], cwd=ROOT, check=True)
             platform = platform_name()
@@ -175,7 +176,7 @@ def main() -> int:
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(target / "release" / PLATFORMS[platform], destination)
         if args.tag and not args.binaries:
-            raise ValueError("release packaging requires --binaries with all three platforms")
+            raise ValueError("release packaging requires --binaries with every released platform")
         # The development folder is this computer's platform, so it can be run here.
         here = platform_name() if sys.platform in ("linux", "darwin", "win32") else None
         package_paths, entry_path = package(ROOT, binaries, platforms, args.tag, here)
